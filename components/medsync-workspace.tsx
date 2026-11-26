@@ -367,7 +367,7 @@ export function MedSyncWorkspace({
       <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="mb-4 flex justify-end"><button type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} className={buttonSecondary}><Activity className="size-4" aria-hidden="true" />{loading ? "Refreshing…" : "Refresh data"}</button></div>
         {notice && <div role={notice.kind === "error" ? "alert" : "status"} className={`mb-5 rounded-lg border px-4 py-3 text-sm ${notice.kind === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-rose-300 bg-rose-50 text-rose-900"}`}>{notice.text}</div>}
-        <WorkspaceContent role={role} userId={userId} active={active} goTo={goTo} loading={loading} errors={errors} centers={centers} profiles={profiles} memberships={memberships} medicines={medicines} batches={batches} stocks={stocks} transactions={transactions} requests={requests} selectedCenterId={selectedCenterId} initialCenters={initialCenters} pendingAction={pendingAction} runAction={runAction} currentDay={currentDay} />
+        <WorkspaceContent role={role} userId={userId} active={active} goTo={goTo} loading={loading} errors={errors} centers={centers} profiles={profiles} memberships={memberships} medicines={medicines} batches={batches} stocks={stocks} transactions={transactions} requests={requests} selectedCenterId={selectedCenterId} initialCenters={initialCenters} pendingAction={pendingAction} runAction={runAction} notifyError={(text) => setNotice({ kind: "error", text })} currentDay={currentDay} />
         <footer className="mt-10 border-t border-border pt-4 text-xs text-muted-foreground">MedSync · Medicine inventory and redistribution</footer>
       </main>
     </div>
@@ -379,8 +379,9 @@ function WorkspaceContent(props: {
   errors: Record<string, string>; centers: Center[]; profiles: Profile[]; memberships: Membership[]; medicines: Medicine[];
   batches: Batch[]; stocks: Stock[]; transactions: Transaction[]; requests: Redistribution[]; selectedCenterId: string;
   initialCenters: WorkspaceCenter[]; pendingAction: string; currentDay: string; runAction: (label: string, action: () => Promise<unknown>) => Promise<void>;
+  notifyError: (text: string) => void;
 }) {
-  const { role, active, goTo, loading, errors, centers, profiles, memberships, medicines, batches, stocks, transactions, requests, selectedCenterId, initialCenters, pendingAction, currentDay, runAction, userId } = props;
+  const { role, active, goTo, loading, errors, centers, profiles, memberships, medicines, batches, stocks, transactions, requests, selectedCenterId, initialCenters, pendingAction, currentDay, runAction, notifyError, userId } = props;
   const [centerForm, setCenterForm] = useState({ name: "", barangay: "", contactNumber: "" });
   const [medicineForm, setMedicineForm] = useState({ genericName: "", strength: "", dosageForm: "", category: "General", unit: "units" });
   const [membershipForm, setMembershipForm] = useState({ centerId: selectedCenterId, userId: "", role: "staff" as "staff" | "manager" });
@@ -515,7 +516,7 @@ function WorkspaceContent(props: {
         if (fullName === null) return;
         const trimmedName = fullName.trim();
         if (!trimmedName || trimmedName.length > 150) {
-          setNotice({ kind: "error", text: "Name must be between 1 and 150 characters." });
+          notifyError("Name must be between 1 and 150 characters.");
           return;
         }
         void runAction("Profile name updated", () => apiPatch(`/profiles/${row.user_id}/name`, { fullName: trimmedName }));
