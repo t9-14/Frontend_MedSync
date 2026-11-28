@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="400" viewBox="0 0 520 400" fill="none">
+  <g stroke="#79b9cf" stroke-opacity=".19" stroke-width="1.2">
+    <path d="M18 60 72 28l54 32v62l-54 31-54-31V60Zm108 62 54-31 54 31v62l-54 31-54-31v-62Zm108-62 54-32 54 32v62l-54 31-54-31V60Zm108 62 54-31 54 31v62l-54 31-54-31v-62ZM72 153v62l54 31v62m108-124v62l54 31 54-31v-62m108 0v62l54 31m-432 0 54 31 54-31m216 62v-62l54-31 54 31v62l-54 31-54-31Z"/>
+    <path d="m72 28 54-31 54 32v62m108-94 54 31 54-31 54 31 54-31M18 246l54-31 54 31 54-31m270 93 54 31"/>
+  </g>
+  <g fill="#79b9cf" fill-opacity=".22">
+    <circle cx="18" cy="60" r="4"/><circle cx="72" cy="28" r="4"/><circle cx="126" cy="60" r="4"/><circle cx="126" cy="122" r="4"/>
+    <circle cx="180" cy="91" r="4"/><circle cx="234" cy="122" r="4"/><circle cx="234" cy="60" r="4"/><circle cx="288" cy="28" r="4"/>
+    <circle cx="342" cy="60" r="4"/><circle cx="342" cy="122" r="4"/><circle cx="396" cy="91" r="4"/><circle cx="450" cy="122" r="4"/>
+    <circle cx="72" cy="153" r="4"/><circle cx="126" cy="246" r="4"/><circle cx="234" cy="246" r="4"/><circle cx="288" cy="277" r="4"/>
+    <circle cx="396" cy="215" r="4"/><circle cx="450" cy="246" r="4"/><circle cx="504" cy="215" r="4"/><circle cx="450" cy="339" r="4"/>
+  </g>
+</svg>

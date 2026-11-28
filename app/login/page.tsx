@@ -39,7 +39,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell>
+    <AuthShell networkBackground prominentBranding>
       <div className="mb-7">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[1.75rem]">
           Sign in to MedSync

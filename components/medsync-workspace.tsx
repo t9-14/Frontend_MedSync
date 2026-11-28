@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import Image from "next/image";
 import {
   Activity, ArrowDown, ArrowDownLeft, ArrowLeftRight, ArrowRightLeft, ArrowUp, Boxes, Building2,
-  ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard,
+  CalendarDays, ChevronLeft, ChevronRight, ClipboardList, HeartPulse, LayoutDashboard,
   Menu, PackagePlus, Pill, Search, ShieldCheck, Users, X,
 } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
@@ -173,7 +173,10 @@ function DataTable<T extends { id: string }>({
           </tbody>
         </table>
       </div>
-      {!loading && !error && filtered.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">{rows.length === 0 ? emptyText : "No records match your search."}</p>}
+      {!loading && !error && filtered.length === 0 && <div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-sm text-slate-700">
+        <span className="grid size-9 place-items-center rounded-full bg-sky-50 text-primary"><ClipboardList aria-hidden="true" className="size-[18px]" /></span>
+        <p>{rows.length === 0 ? emptyText : "No records match your search."}</p>
+      </div>}
       {!loading && filtered.length > pageSize && <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm text-muted-foreground">
         <span>Page {safePage + 1} of {pageCount}</span>
         <div className="flex gap-2">
@@ -194,30 +197,77 @@ const buttonPrimary = "inline-flex min-h-10 items-center justify-center gap-2 ro
 const buttonSecondary = "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-input bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Panel({ title, description, children, action }: { title: string; description?: string; children: ReactNode; action?: ReactNode }) {
-  return <section className="rounded-xl border border-border bg-card">
-    <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+  return <section className="workspace-panel rounded-xl border border-border bg-card">
+    <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:px-5">
       <div><h2 className="text-base font-semibold text-slate-900">{title}</h2>{description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>
       {action}
     </div>
-    <div className="p-5">{children}</div>
+    <div className="p-4 sm:p-5">{children}</div>
   </section>;
 }
 
-function PageTitle({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
-  return <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-    <div><h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[1.875rem]">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p></div>
-    {action}
-  </div>;
+function NetworkBannerMark() {
+  return <svg aria-hidden="true" focusable="false" viewBox="0 0 260 112" className="hidden h-[5.5rem] w-52 shrink-0 sm:block">
+    <g fill="none" stroke="#8fcadd" strokeLinecap="round" strokeWidth="1.7">
+      <path d="M17 56h45m0 0 25-25m-25 25 25 25m0-50h34m-34 50h34m67-50h28m-28 50h28m0-50 22 19m-22 31 22-19" />
+    </g>
+    <g fill="#fff" stroke="#8fcadd" strokeWidth="1.7">
+      <circle cx="17" cy="56" r="6" /><circle cx="62" cy="56" r="6" />
+      <circle cx="87" cy="31" r="5" /><circle cx="87" cy="81" r="5" />
+      <circle cx="196" cy="31" r="5" /><circle cx="196" cy="81" r="5" />
+      <circle cx="246" cy="56" r="6" />
+    </g>
+    <rect x="121" y="17" width="54" height="78" rx="17" fill="#fff" stroke="#b4dce8" strokeWidth="1.7" />
+    <path d="M148 34v44m-22-22h44" fill="none" stroke="#0b70ad" strokeLinecap="round" strokeWidth="7" />
+    <circle cx="148" cy="56" r="31" fill="none" stroke="#c7e8ef" strokeWidth="1.5" />
+  </svg>;
 }
 
-function SummaryStrip({ items }: { items: { label: string; value: string | number; detail: string }[] }) {
-  return <div className="mb-6 grid grid-cols-1 divide-y divide-border rounded-xl border border-border bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-    {items.map((item) => <div className="px-5 py-4" key={item.label}><p className="text-sm text-muted-foreground">{item.label}</p><p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}
+function PageTitle({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+  return <section className="workspace-heading relative isolate mb-5 overflow-hidden rounded-2xl border border-sky-100 bg-white px-5 py-4 sm:px-6 sm:py-5">
+    <div className="relative z-10 grid min-h-[5.5rem] items-center gap-4 xl:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="min-w-0">
+        <h1 className="text-[1.55rem] font-semibold tracking-tight text-slate-950 sm:text-[1.75rem]">{title}</h1>
+        <p className="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{description}</p>
+      </div>
+      <div className="flex min-w-0 items-center justify-between gap-2 md:justify-end md:gap-3">
+        {action}
+        <NetworkBannerMark />
+      </div>
+    </div>
+  </section>;
+}
+
+type SummaryTone = "blue" | "teal" | "amber";
+type SummaryItem = { label: string; value: string | number; detail: string; icon: typeof Building2; tone: SummaryTone };
+
+const summaryIconTone: Record<SummaryTone, string> = {
+  blue: "bg-sky-50 text-sky-800 ring-sky-100",
+  teal: "bg-teal-50 text-teal-800 ring-teal-100",
+  amber: "bg-amber-50 text-amber-900 ring-amber-100",
+};
+
+function SummaryStrip({ items }: { items: SummaryItem[] }) {
+  return <div className="workspace-summary mb-5 grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-white xl:grid-cols-3 xl:divide-x xl:divide-y-0">
+    {items.map((item) => {
+      const Icon = item.icon;
+      return <div className="flex min-w-0 items-start gap-3 px-4 py-3.5" key={item.label}>
+        <span className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl ring-1 ${summaryIconTone[item.tone]}`}><Icon aria-hidden="true" className="size-[18px]" /></span>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-slate-600">{item.label}</p>
+          <p className="mt-1 text-[1.65rem] font-semibold leading-none tabular-nums tracking-tight text-slate-950">{item.value}</p>
+          <p className="mt-1.5 text-xs leading-4 text-slate-600">{item.detail}</p>
+        </div>
+      </div>;
+    })}
   </div>;
 }
 
 function EmptyMessage({ children }: { children: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm text-slate-600">{children}</div>;
+  return <div className="flex items-center justify-center gap-3 rounded-lg border border-dashed border-sky-200 bg-sky-50/60 px-4 py-4 text-left text-sm text-slate-700">
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-primary shadow-sm"><HeartPulse aria-hidden="true" className="size-[18px]" /></span>
+    <span>{children}</span>
+  </div>;
 }
 
 function DataError({ message, inventory }: { message?: string; inventory?: boolean }) {
@@ -321,7 +371,7 @@ export function MedSyncWorkspace({
 
   return <div className="min-h-screen bg-background text-foreground">
     {mobileOpen && <button aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/45 lg:hidden" />}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200 ${collapsed ? "w-[76px]" : "w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+    <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200 ${collapsed ? "w-[76px]" : "w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
       <div className={`flex h-[72px] items-center border-b border-sidebar-border ${collapsed ? "justify-center px-3" : "justify-between px-5"}`}>
         <button type="button" aria-label="MedSync overview" onClick={() => goTo("overview")} className="flex items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
           <Image src="/medsync-logo.png" alt="" width={44} height={44} priority className="size-11 shrink-0 rounded-xl object-contain" />
@@ -341,8 +391,7 @@ export function MedSyncWorkspace({
           </button>;
         })}
       </nav>
-      <div className={`border-t border-sidebar-border py-4 ${collapsed ? "px-2" : "px-4"}`}>
-        {!collapsed && <p className="text-xs leading-5 text-slate-300">Medicine availability, batch safety, and accountable transfers.</p>}
+      <div className={`py-4 ${collapsed ? "px-2" : "px-4"}`}>
         {collapsed && <ShieldCheck aria-label="Secure workspace" className="mx-auto size-5 text-slate-400" />}
       </div>
     </aside>
@@ -365,11 +414,11 @@ export function MedSyncWorkspace({
 
       {allInventoryCenters.length > 1 && <div className="border-b border-border bg-white px-4 py-2 sm:hidden"><label className="flex items-center gap-2 text-xs text-muted-foreground">Health center<select aria-label="Select health center" value={selectedCenterId} onChange={(event) => setSelectedCenterId(event.target.value)} className="h-9 flex-1 rounded-lg border border-input bg-white px-2 text-sm text-slate-800">{role === "system_administrator" && <option value="">All health centers</option>}{allInventoryCenters.map((center) => <option key={center.id} value={center.id}>{center.name} · {center.barangay}</option>)}</select></label></div>}
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="workspace-main healthcare-canvas mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         <div className="mb-4 flex justify-end"><button type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} className={buttonSecondary}><Activity className="size-4" aria-hidden="true" />{loading ? "Refreshing…" : "Refresh data"}</button></div>
         {notice && <div role={notice.kind === "error" ? "alert" : "status"} className={`mb-5 rounded-lg border px-4 py-3 text-sm ${notice.kind === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-rose-300 bg-rose-50 text-rose-900"}`}>{notice.text}</div>}
         <WorkspaceContent key={selectedCenterId} role={role} userId={userId} active={active} goTo={goTo} loading={loading} errors={errors} centers={centers} profiles={profiles} memberships={memberships} medicines={medicines} batches={batches} stocks={stocks} transactions={transactions} requests={requests} selectedCenterId={selectedCenterId} initialCenters={initialCenters} pendingAction={pendingAction} runAction={runAction} notifyError={(text) => setNotice({ kind: "error", text })} currentDay={currentDay} />
-        <footer className="mt-10 border-t border-border pt-4 text-xs text-muted-foreground">MedSync · Medicine inventory and redistribution</footer>
+        <footer className="mt-10 border-0 pt-4 text-xs text-muted-foreground">MedSync · Medicine inventory and redistribution</footer>
       </main>
     </div>
   </div>;
@@ -647,11 +696,11 @@ function WorkspaceContent(props: {
     if (role === "system_administrator") return <>
       <PageTitle title={titles.overview.title} description={titles.overview.description} action={<button type="button" className={buttonPrimary} onClick={() => goTo("centers")}><Building2 className="size-4" />Add a health center</button>} />
       <SummaryStrip items={[
-        { label: "Health centers", value: errors.centers ? "—" : centers.length, detail: errors.centers ? "Directory could not be loaded" : `${centers.filter((center) => center.status === "active").length} active in the directory` },
-        { label: "User profiles", value: errors.profiles ? "—" : profiles.length, detail: errors.profiles ? "Directory could not be loaded" : "Accounts available for center access" },
-        { label: "Pending requests", value: errors.requests ? "—" : pendingRequests.length, detail: errors.requests ? "Requests could not be loaded" : "Redistribution requests awaiting review" },
+        { label: "Health centers", value: errors.centers ? "—" : centers.length, detail: errors.centers ? "Directory could not be loaded" : `${centers.filter((center) => center.status === "active").length} active in the directory`, icon: Building2, tone: "blue" },
+        { label: "User profiles", value: errors.profiles ? "—" : profiles.length, detail: errors.profiles ? "Directory could not be loaded" : "Accounts available for center access", icon: Users, tone: "teal" },
+        { label: "Pending requests", value: errors.requests ? "—" : pendingRequests.length, detail: errors.requests ? "Requests could not be loaded" : "Redistribution requests awaiting review", icon: ClipboardList, tone: "amber" },
       ]} />
-      <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <Panel title="Health center directory" description="Current centers and their operating status" action={<button type="button" className={buttonSecondary} onClick={() => goTo("centers")}>Manage centers</button>}>
           <DataError message={errors.centers} />
           <DataTable loading={loading} error={Boolean(errors.centers)} columns={[
@@ -677,11 +726,11 @@ function WorkspaceContent(props: {
     return <>
       <PageTitle title={titles.overview.title} description={titles.overview.description} action={<button type="button" className={buttonPrimary} onClick={() => goTo(role === "center_manager" ? "redistribution" : "transactions")}>{role === "center_manager" ? <ArrowLeftRight className="size-4" /> : <ArrowDownLeft className="size-4" />}{role === "center_manager" ? "Review redistribution" : "Record stock movement"}</button>} />
       <SummaryStrip items={[
-        { label: "Units on hand", value: errors.stocks ? "—" : totalUnits.toLocaleString(), detail: errors.stocks ? "Balances could not be loaded" : "Current balance across visible batches" },
-        { label: "Batch records", value: errors.stocks ? "—" : stocks.length, detail: errors.stocks ? "Balances could not be loaded" : "Batches with a center stock record" },
-        { label: "Expiring within 30 days", value: errors.stocks ? "—" : expiring, detail: errors.stocks ? "Expiration data could not be loaded" : expiring ? "Check each listed batch before issuing" : "No visible batches in this window" },
+        { label: "Units on hand", value: errors.stocks ? "—" : totalUnits.toLocaleString(), detail: errors.stocks ? "Balances could not be loaded" : "Current balance across visible batches", icon: Boxes, tone: "blue" },
+        { label: "Batch records", value: errors.stocks ? "—" : stocks.length, detail: errors.stocks ? "Balances could not be loaded" : "Batches with a center stock record", icon: Pill, tone: "teal" },
+        { label: "Expiring within 30 days", value: errors.stocks ? "—" : expiring, detail: errors.stocks ? "Expiration data could not be loaded" : expiring ? "Check each listed batch before issuing" : "No visible batches in this window", icon: CalendarDays, tone: "amber" },
       ]} />
-      <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <Panel title="Medicine availability" description="Balances are grouped by batch so expiry dates stay visible" action={<button type="button" className={buttonSecondary} onClick={() => goTo("inventory")}>Open inventory</button>}>
           <DataError message={inventoryError()} inventory />
           {loading && <p className="py-4 text-sm text-muted-foreground">Loading center inventory…</p>}

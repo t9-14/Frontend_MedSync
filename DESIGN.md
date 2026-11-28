@@ -29,8 +29,11 @@ Use Geist for interface text because it is installed and remains clear at compac
 
 - Keep role-specific navigation in the persistent navy sidebar. The selected item uses a blue surface and cyan icon; all items retain visible keyboard focus.
 - Keep the top bar white and compact, with the current section, center context, user, and sign-out control.
-- Use a cool, light neutral ground to distinguish the working surface from the navy shell.
-- Use white panels with a subtle border and 10–14px corners. Reserve shadows for the authentication form and transient overlays.
+- Use a cool, light neutral ground to distinguish the working surface from the navy shell. Add the faint connected-node pattern and pale blue ambient light behind the workspace, with low contrast around text and controls.
+- Page headings use a compact pale-blue network banner with a small medical cross diagram. Keep the heading and action as the focus.
+- Use white panels with a subtle border and 10–14px corners. Add only a soft, low-elevation shadow; avoid repeated decorative stripes and nested cards.
+- Summary metrics stay connected in one strip. Use relevant icons and restrained accents with the existing live values; do not invent metrics.
+- Empty states use a small healthcare or inventory symbol and short guidance. Keep them compact so tables do not appear empty by design.
 - Use the supplied `public/medsync-logo.png` in the shell and auth entry points. `app/icon.png` provides the browser icon.
 
 ## Components and data states
