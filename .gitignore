@@ -17,12 +17,20 @@
 /.next/
 /out/
 
+# Unused starter artwork
+/public/file.svg
+/public/globe.svg
+/public/next.svg
+/public/vercel.svg
+/public/window.svg
+
 # production
 /build
 
 # misc
 .DS_Store
 *.pem
+.impeccable-shots*/
 
 # debug
 npm-debug.log*

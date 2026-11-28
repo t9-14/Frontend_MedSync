@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/client";
+﻿import { createClient } from "@/lib/supabase/client";
 
 const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001").replace(/\/$/, "");
 
@@ -20,7 +20,10 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
       cache: "no-store",
     });
   } catch {
-    throw new Error(`Cannot reach the MedSync API at ${apiUrl}. Start the backend with “cd backend; npm run start:dev”.`);
+    const localApi = /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?$/i.test(apiUrl);
+    throw new Error(localApi
+      ? `Cannot reach the MedSync API at ${apiUrl}. Start the backend with “cd backend; npm run start:dev”.`
+      : `Cannot reach the MedSync API at ${apiUrl}. Check your network connection or contact the MedSync administrator.`);
   }
 
   const payload = await response.json().catch(() => null);

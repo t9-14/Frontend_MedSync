@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import Image from "next/image";
 import {
   Activity, ArrowDown, ArrowDownLeft, ArrowLeftRight, ArrowRightLeft, ArrowUp, Boxes, Building2,
   ChevronLeft, ChevronRight, ClipboardList, LayoutDashboard,
@@ -34,6 +35,7 @@ type Membership = {
   profile?: Profile | Profile[]; center?: Center | Center[];
 };
 type RequestItem = { id: string; batch_id: string; quantity: number; batch?: Batch | Batch[] };
+type RequestStock = { batch_id: string; quantity: number };
 type Redistribution = {
   id: string; source_center_id: string; destination_center_id: string; requester_user_id: string;
   status: string; note: string | null; created_at: string; reviewed_at: string | null;
@@ -188,8 +190,7 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 }
 
 const controlClass = "h-10 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted";
-const textareaClass = "min-h-20 w-full resize-y rounded-lg border border-input bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const buttonPrimary = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
+const buttonPrimary = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 const buttonSecondary = "inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-input bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Panel({ title, description, children, action }: { title: string; description?: string; children: ReactNode; action?: ReactNode }) {
@@ -204,7 +205,7 @@ function Panel({ title, description, children, action }: { title: string; descri
 
 function PageTitle({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-    <div><h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[1.75rem]">{title}</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p></div>
+    <div><h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[1.875rem]">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p></div>
     {action}
   </div>;
 }
@@ -225,7 +226,7 @@ function DataError({ message, inventory }: { message?: string; inventory?: boole
   return <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
     <p className="font-semibold">Could not load this data</p>
     <p className="mt-1">{message}</p>
-    {missingInventorySchema && <p className="mt-2">If the inventory migration has not been applied, run <code className="rounded bg-amber-100 px-1 py-0.5">20261124000100_inventory_redistribution.sql</code> after the identity migration in Supabase.</p>}
+    {missingInventorySchema && <p className="mt-2">If the inventory migrations have not been applied, run <code className="rounded bg-amber-100 px-1 py-0.5">20261124000100_inventory_redistribution.sql</code>, then <code className="rounded bg-amber-100 px-1 py-0.5">20261127000100_stock_request_direction.sql</code> in Supabase.</p>}
   </div>;
 }
 
@@ -322,32 +323,32 @@ export function MedSyncWorkspace({
     {mobileOpen && <button aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/45 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200 ${collapsed ? "w-[76px]" : "w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
       <div className={`flex h-[72px] items-center border-b border-sidebar-border ${collapsed ? "justify-center px-3" : "justify-between px-5"}`}>
-        <button type="button" onClick={() => goTo("overview")} className="flex items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-600 text-white"><Pill className="size-5" aria-hidden="true" /></span>
-          {!collapsed && <span><span className="block text-base font-semibold tracking-tight text-white">MedSync</span><span className="block text-xs text-slate-400">Health center network</span></span>}
+        <button type="button" aria-label="MedSync overview" onClick={() => goTo("overview")} className="flex items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+          <Image src="/medsync-logo.png" alt="" width={44} height={44} priority className="size-11 shrink-0 rounded-xl object-contain" />
+          {!collapsed && <span><span className="block text-base font-semibold tracking-tight text-white">MedSync</span><span className="block text-xs text-slate-300">Health center network</span></span>}
         </button>
         <button type="button" className="hidden rounded-md p-1.5 text-slate-400 hover:bg-sidebar-accent hover:text-white lg:inline-flex" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed((value) => !value)}>{collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}</button>
         <button type="button" className="rounded-md p-1.5 text-slate-400 hover:bg-sidebar-accent hover:text-white lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X className="size-4" /></button>
       </div>
-      {!collapsed && <p className="px-5 pb-2 pt-6 text-xs font-semibold text-slate-400">{title}</p>}
+      {!collapsed && <p className="px-5 pb-2 pt-6 text-xs font-semibold text-sky-200">{title}</p>}
       <nav aria-label={`${title} navigation`} className={`flex-1 space-y-1 px-3 ${collapsed ? "pt-5" : "pt-0"}`}>
         {nav.map((item) => {
           const Icon = item.icon;
           const selected = item.id === active;
-          return <button type="button" key={item.id} title={collapsed ? item.label : undefined} aria-current={selected ? "page" : undefined} onClick={() => goTo(item.id)} className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${selected ? "bg-sidebar-accent text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white"} ${collapsed ? "justify-center px-0" : ""}`}>
+          return <button type="button" key={item.id} title={collapsed ? item.label : undefined} aria-current={selected ? "page" : undefined} onClick={() => goTo(item.id)} className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${selected ? "bg-sidebar-accent text-white ring-1 ring-inset ring-white/10" : "text-slate-300 hover:bg-white/5 hover:text-white"} ${collapsed ? "justify-center px-0" : ""}`}>
             <Icon className={`size-[18px] shrink-0 ${selected ? "text-sidebar-primary" : "text-slate-400"}`} aria-hidden="true" />
             {!collapsed && <span>{item.label}</span>}
           </button>;
         })}
       </nav>
       <div className={`border-t border-sidebar-border py-4 ${collapsed ? "px-2" : "px-4"}`}>
-        {!collapsed && <p className="text-xs leading-5 text-slate-400">Medicine availability, batch safety, and accountable transfers.</p>}
+        {!collapsed && <p className="text-xs leading-5 text-slate-300">Medicine availability, batch safety, and accountable transfers.</p>}
         {collapsed && <ShieldCheck aria-label="Secure workspace" className="mx-auto size-5 text-slate-400" />}
       </div>
     </aside>
 
     <div className={`min-h-screen transition-[padding] duration-200 ${collapsed ? "lg:pl-[76px]" : "lg:pl-64"}`}>
-      <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-border bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between gap-4 border-b border-border bg-white px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button type="button" onClick={() => setMobileOpen(true)} className="rounded-md p-2 text-slate-600 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden" aria-label="Open navigation"><Menu className="size-5" /></button>
           <div className="min-w-0"><p className="truncate text-xs text-muted-foreground">{title} <span className="px-1 text-slate-300">/</span> {sectionTitles[active]}</p><p className="mt-0.5 truncate text-sm font-medium text-slate-900">{centerLabel}</p></div>
@@ -357,7 +358,7 @@ export function MedSyncWorkspace({
             {role === "system_administrator" && <option value="">All health centers</option>}{allInventoryCenters.map((center) => <option key={center.id} value={center.id}>{center.name} · {center.barangay}</option>)}
           </select></label>}
           <div className="hidden max-w-48 text-right sm:block"><p className="truncate text-sm font-medium text-slate-900">{fullName || email || "MedSync user"}</p><p className="truncate text-xs text-muted-foreground">{email}</p></div>
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-teal-50 text-sm font-semibold text-teal-800">{(fullName || email || "M").slice(0, 1).toUpperCase()}</span>
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-primary">{(fullName || email || "M").slice(0, 1).toUpperCase()}</span>
           <LogoutButton />
         </div>
       </header>
@@ -367,7 +368,7 @@ export function MedSyncWorkspace({
       <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="mb-4 flex justify-end"><button type="button" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading} className={buttonSecondary}><Activity className="size-4" aria-hidden="true" />{loading ? "Refreshing…" : "Refresh data"}</button></div>
         {notice && <div role={notice.kind === "error" ? "alert" : "status"} className={`mb-5 rounded-lg border px-4 py-3 text-sm ${notice.kind === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-rose-300 bg-rose-50 text-rose-900"}`}>{notice.text}</div>}
-        <WorkspaceContent role={role} userId={userId} active={active} goTo={goTo} loading={loading} errors={errors} centers={centers} profiles={profiles} memberships={memberships} medicines={medicines} batches={batches} stocks={stocks} transactions={transactions} requests={requests} selectedCenterId={selectedCenterId} initialCenters={initialCenters} pendingAction={pendingAction} runAction={runAction} notifyError={(text) => setNotice({ kind: "error", text })} currentDay={currentDay} />
+        <WorkspaceContent key={selectedCenterId} role={role} userId={userId} active={active} goTo={goTo} loading={loading} errors={errors} centers={centers} profiles={profiles} memberships={memberships} medicines={medicines} batches={batches} stocks={stocks} transactions={transactions} requests={requests} selectedCenterId={selectedCenterId} initialCenters={initialCenters} pendingAction={pendingAction} runAction={runAction} notifyError={(text) => setNotice({ kind: "error", text })} currentDay={currentDay} />
         <footer className="mt-10 border-t border-border pt-4 text-xs text-muted-foreground">MedSync · Medicine inventory and redistribution</footer>
       </main>
     </div>
@@ -387,10 +388,18 @@ function WorkspaceContent(props: {
   const [membershipForm, setMembershipForm] = useState({ centerId: selectedCenterId, userId: "", role: "staff" as "staff" | "manager" });
   const [batchForm, setBatchForm] = useState({ medicineId: "", lotNumber: "", expirationDate: "", initialQuantity: "0", note: "" });
   const [transactionForm, setTransactionForm] = useState({ batchId: "", transactionType: "stock_in", quantity: "", note: "" });
-  const [requestForm, setRequestForm] = useState({ sourceCenterId: selectedCenterId, destinationCenterId: "", batchId: "", quantity: "", note: "" });
+  const [requestForm, setRequestForm] = useState({ sourceCenterId: "", batchId: "", quantity: "", note: "" });
+  const [requestStocks, setRequestStocks] = useState<RequestStock[]>([]);
+  const [requestStocksError, setRequestStocksError] = useState("");
 
-  useEffect(() => setMembershipForm((value) => ({ ...value, centerId: selectedCenterId || value.centerId })), [selectedCenterId]);
-  useEffect(() => setRequestForm((value) => ({ ...value, sourceCenterId: selectedCenterId || value.sourceCenterId })), [selectedCenterId]);
+  useEffect(() => {
+    let alive = true;
+    if (!requestForm.sourceCenterId) return;
+    void apiRequest<RequestStock[]>(`/redistribution-requests/stock-availability?centerId=${encodeURIComponent(requestForm.sourceCenterId)}`)
+      .then((rows) => { if (alive) setRequestStocks(rows); })
+      .catch((error) => { if (alive) setRequestStocksError(error instanceof Error ? error.message : "Stock availability could not be loaded."); });
+    return () => { alive = false; };
+  }, [requestForm.sourceCenterId]);
 
   const titles: Record<SectionId, { title: string; description: string }> = {
     overview: role === "system_administrator"
@@ -404,7 +413,7 @@ function WorkspaceContent(props: {
     inventory: { title: "Medicine inventory", description: "Track quantities by medicine batch and expiration date." },
     team: { title: "Center staff", description: "Assign inventory staff and manage active center memberships." },
     transactions: { title: "Stock transactions", description: "Record incoming stock, outgoing stock, and adjustments with an audit note." },
-    redistribution: { title: "Redistribution", description: "Send surplus batches to another center and follow each approval through receipt." },
+    redistribution: { title: "Redistribution", description: "Request medicine from another center and follow approval through transfer." },
     activity: { title: role === "system_administrator" ? "Network activity" : "Stock activity", description: "Review recorded stock movements and redistribution decisions." },
     requests: { title: "Redistribution requests", description: "Request medicine from another center or receive an approved transfer." },
   };
@@ -451,27 +460,27 @@ function WorkspaceContent(props: {
   }
 
   function requestActions(request: Redistribution): string[] {
-    const destinationManager = role === "center_manager" && request.destination_center_id === selectedCenterId;
-    const destinationUser = (role === "center_manager" || role === "inventory_staff") && request.destination_center_id === selectedCenterId;
     const sourceManager = role === "center_manager" && request.source_center_id === selectedCenterId;
-    const canCancel = request.requester_user_id === userId || sourceManager;
+    const sourceUser = (role === "center_manager" || role === "inventory_staff") && request.source_center_id === selectedCenterId;
+    const destinationManager = role === "center_manager" && request.destination_center_id === selectedCenterId;
+    const canCancel = request.requester_user_id === userId || destinationManager;
     const actions: string[] = [];
-    if (request.status === "pending" && destinationManager) actions.push("approve", "reject");
+    if (request.status === "pending" && sourceManager) actions.push("approve", "reject");
     if (request.status === "pending" && canCancel) actions.push("cancel");
-    if (request.status === "approved" && destinationUser) actions.push("fulfill");
+    if (request.status === "approved" && sourceUser) actions.push("fulfill");
     return actions;
   }
 
   function actionLabel(action: string) {
-    return action === "fulfill" ? "Receive" : action.charAt(0).toUpperCase() + action.slice(1);
+    return action === "fulfill" ? "Send transfer" : action.charAt(0).toUpperCase() + action.slice(1);
   }
 
   function transitionRequest(request: Redistribution, action: string) {
     const confirmText: Record<string, string> = {
-      approve: "Approve this redistribution request? Stock will move only when the destination records receipt.",
+      approve: "Approve this stock request? Your center will still need to send the transfer.",
       reject: "Reject this redistribution request?",
       cancel: "Cancel this pending redistribution request?",
-      fulfill: "Confirm receipt? This will transfer the requested quantities to this center and record both stock movements.",
+      fulfill: "Confirm sending this transfer? This will move the requested quantities to the requesting center and record both stock movements.",
     };
     if (typeof window !== "undefined" && !window.confirm(confirmText[action] ?? "Continue?")) return;
     void runAction(`Request ${action}`, () => apiPatch(`/redistribution-requests/${request.id}/status`, { action }));
@@ -542,9 +551,7 @@ function WorkspaceContent(props: {
   }
 
   const centerOptions = role === "system_administrator" ? centers : initialCenters;
-  const destinationCenters = centers.filter((center) => center.status === "active" && center.id !== selectedCenterId);
-  const centerStocks = stocks.filter((stock) => stock.center_id === selectedCenterId && one(stock.batch)?.status === "active");
-  const sourceStocks = centerStocks.filter((stock) => stock.quantity > 0);
+  const sourceCenters = centers.filter((center) => center.status === "active" && center.id !== selectedCenterId);
   const transactionBatches = batches
     .filter((batch) => batch.status === "active" && daysUntil(batch.expiration_date, currentDay) >= 0)
     .map((batch) => ({
@@ -620,16 +627,19 @@ function WorkspaceContent(props: {
 
   function RedistributionForm() {
     return <form className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" onSubmit={(event) => submitForm(event, "Redistribution request submitted", async () => {
-      await apiPost("/redistribution-requests", { sourceCenterId: requestForm.sourceCenterId, destinationCenterId: requestForm.destinationCenterId, note: requestForm.note, items: [{ batchId: requestForm.batchId, quantity: Number(requestForm.quantity) }] });
-      setRequestForm({ ...requestForm, destinationCenterId: "", batchId: "", quantity: "", note: "" });
+      await apiPost("/redistribution-requests", { sourceCenterId: requestForm.sourceCenterId, destinationCenterId: selectedCenterId, note: requestForm.note, items: [{ batchId: requestForm.batchId, quantity: Number(requestForm.quantity) }] });
+      setRequestForm({ sourceCenterId: "", batchId: "", quantity: "", note: "" });
     })}>
-      <Field label="Source center"><select required className={controlClass} value={requestForm.sourceCenterId} onChange={(event) => setRequestForm({ ...requestForm, sourceCenterId: event.target.value })}><option value="">Choose source</option>{initialCenters.map((center) => <option key={center.id} value={center.id}>{center.name} · {center.barangay}</option>)}</select></Field>
-      <Field label="Destination center"><select required className={controlClass} value={requestForm.destinationCenterId} onChange={(event) => setRequestForm({ ...requestForm, destinationCenterId: event.target.value })}><option value="">Choose destination</option>{destinationCenters.map((center) => <option key={center.id} value={center.id}>{center.name} · {center.barangay}</option>)}</select></Field>
-      <Field label="Batch to offer"><select required className={controlClass} value={requestForm.batchId} onChange={(event) => setRequestForm({ ...requestForm, batchId: event.target.value })}><option value="">Choose an in-stock batch</option>{stocks.filter((stock) => stock.center_id === requestForm.sourceCenterId && stock.quantity > 0).map((stock) => <option key={stock.batch_id} value={stock.batch_id}>{medicineName(one(stock.batch))} · {one(stock.batch)?.lot_number} · {stock.quantity} available</option>)}</select></Field>
+      <Field label="Request stock from"><select required className={controlClass} value={requestForm.sourceCenterId} onChange={(event) => { setRequestStocks([]); setRequestStocksError(""); setRequestForm({ ...requestForm, sourceCenterId: event.target.value, batchId: "" }); }}><option value="">Choose a health center</option>{sourceCenters.map((center) => <option key={center.id} value={center.id}>{center.name} · {center.barangay}</option>)}</select></Field>
+      <Field label="Medicine batch"><select required className={controlClass} value={requestForm.batchId} onChange={(event) => setRequestForm({ ...requestForm, batchId: event.target.value })}><option value="">Choose an available batch</option>{requestStocks.map((stock) => {
+        const batch = batches.find((candidate) => candidate.id === stock.batch_id);
+        return batch ? <option key={stock.batch_id} value={stock.batch_id}>{medicineName(batch)} · {batch.lot_number} · {stock.quantity} available</option> : null;
+      })}</select></Field>
       <Field label="Quantity"><input required type="number" min="1" step="1" className={controlClass} value={requestForm.quantity} onChange={(event) => setRequestForm({ ...requestForm, quantity: event.target.value })} /></Field>
-      <Field label="Reason (optional)"><input maxLength={1000} className={controlClass} value={requestForm.note} onChange={(event) => setRequestForm({ ...requestForm, note: event.target.value })} placeholder="Short context for the receiving center" /></Field>
-      <div className="flex items-end md:col-span-1 xl:col-span-3"><button type="submit" className={buttonPrimary} disabled={!requestForm.sourceCenterId || !requestForm.destinationCenterId || !requestForm.batchId}><ArrowRightLeft className="size-4" />Submit request</button></div>
-      <p className="text-xs leading-5 text-muted-foreground md:col-span-2 xl:col-span-4">A request does not reserve stock. The source balance is checked again when the receiving center records fulfillment.</p>
+      <Field label="Reason (optional)"><input maxLength={1000} className={controlClass} value={requestForm.note} onChange={(event) => setRequestForm({ ...requestForm, note: event.target.value })} placeholder="What does your center need?" /></Field>
+      <div className="flex items-end md:col-span-1 xl:col-span-3"><button type="submit" className={buttonPrimary} disabled={!requestForm.sourceCenterId || !requestForm.batchId}><ArrowRightLeft className="size-4" />Submit request</button></div>
+      {requestStocksError && <p role="alert" className="text-sm text-rose-700 md:col-span-2 xl:col-span-4">{requestStocksError}</p>}
+      <p className="text-xs leading-5 text-muted-foreground md:col-span-2 xl:col-span-4">Requests go to the source center manager. Stock is checked again when that center confirms the transfer.</p>
     </form>;
   }
 
@@ -728,7 +738,7 @@ function WorkspaceContent(props: {
       case "requests": return <>
         <PageTitle {...(active === "requests" ? titles.requests : titles.redistribution)} />
         <DataError message={errorFor("requests", "stocks", "centers")} inventory />
-        <div className="space-y-5"><Panel title="New request" description={role === "center_manager" ? "Submit surplus to another health center. Destination manager approval is required." : "Choose an in-stock batch and a receiving health center."}>{RedistributionForm()}</Panel><Panel title="Request tracking" description="Review, cancellation, and receipt actions follow your center role">{RequestTable({ rows: requests })}</Panel></div>
+        <div className="space-y-5"><Panel title="New stock request" description="Choose a source center and the batch your center needs. The source center manager reviews it.">{RedistributionForm()}</Panel><Panel title="Request tracking" description="Review, cancellation, and transfer actions follow your center role">{RequestTable({ rows: requests })}</Panel></div>
       </>;
       case "activity": return <>
         <PageTitle {...titles.activity} />

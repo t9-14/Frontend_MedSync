@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { AuthShell } from "@/components/auth-shell";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignUpPage() {
@@ -52,29 +53,25 @@ export default function SignUpPage() {
     }
   }
 
-  return <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-    <div className="w-full max-w-md rounded-xl border border-border bg-white p-7 shadow-sm sm:p-8">
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950">MedSync</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Create an account for health center access</p>
-      </div>
-      <h2 className="mb-2 text-xl font-semibold text-slate-900">Request access</h2>
-      <p className="mb-6 text-sm leading-6 text-muted-foreground">Your account will not have inventory access until an administrator assigns a role.</p>
-      <form onSubmit={handleSignUp} className="space-y-4">
-        <label className="grid gap-1.5 text-sm font-medium text-slate-800">Full name
-          <input required minLength={1} maxLength={150} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} className="h-11 rounded-lg border border-input bg-white px-3 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="Your full name" />
-        </label>
-        <label className="grid gap-1.5 text-sm font-medium text-slate-800">Email address
-          <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-11 rounded-lg border border-input bg-white px-3 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="name@example.com" />
-        </label>
-        <label className="grid gap-1.5 text-sm font-medium text-slate-800">Password
-          <input required type="password" minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-11 rounded-lg border border-input bg-white px-3 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="At least 8 characters" />
-        </label>
-        {error && <p role="alert" className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">{error}</p>}
-        {confirmation && <p role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{confirmation}</p>}
-        <button type="submit" disabled={busy} className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Creating account…" : "Create account"}</button>
-      </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">Already have an account? <Link href="/login" className="font-semibold text-teal-800 underline-offset-4 hover:underline">Sign in</Link></p>
+  return <AuthShell>
+    <div className="mb-7">
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[1.75rem]">Request access</h1>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">An administrator assigns your health center and role before you can use MedSync.</p>
     </div>
-  </main>;
+    <form onSubmit={handleSignUp} className="space-y-4">
+      <label className="grid gap-1.5 text-sm font-medium text-slate-800">Full name
+        <input required minLength={1} maxLength={150} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} className="h-11 rounded-lg border border-input bg-white px-3 text-slate-900 outline-none transition-shadow placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-ring" placeholder="Your full name" />
+      </label>
+      <label className="grid gap-1.5 text-sm font-medium text-slate-800">Email address
+        <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-11 rounded-lg border border-input bg-white px-3 text-slate-900 outline-none transition-shadow placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-ring" placeholder="name@example.com" />
+      </label>
+      <label className="grid gap-1.5 text-sm font-medium text-slate-800">Password
+        <input required type="password" minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-11 rounded-lg border border-input bg-white px-3 text-slate-900 outline-none transition-shadow placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-ring" placeholder="At least 8 characters" />
+      </label>
+      {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-900">{error}</p>}
+      {confirmation && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900">{confirmation}</p>}
+      <button type="submit" disabled={busy} className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Creating account…" : "Create account"}</button>
+    </form>
+    <p className="mt-7 text-center text-sm text-muted-foreground">Already have an account? <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:text-primary-hover hover:underline">Sign in</Link></p>
+  </AuthShell>;
 }
